@@ -1,0 +1,75 @@
+---
+import { Font } from 'astro:assets';
+import ogImage from '../assets/og-image.png';
+import { localeHome } from '../i18n';
+import { THEME_COLORS, THEME_STORAGE_KEY } from '../model/theme';
+import { LOCALES, type Locale } from '../model/types';
+import '../styles/tokens.css';
+import '../styles/base.css';
+
+interface Props {
+  locale: Locale;
+  title: string;
+  description: string;
+  ogImageAlt: string;
+}
+
+const { locale, title, description, ogImageAlt } = Astro.props;
+const canonical = new URL(localeHome(locale), Astro.site).href;
+// The imported image gets a hashed URL, so social networks never serve a stale preview.
+const ogImageUrl = new URL(ogImage.src, Astro.site).href;
+const ogLocale = locale === 'fr' ? 'fr_FR' : 'en_US';
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content={THEME_COLORS.light} media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content={THEME_COLORS.dark} media="(prefers-color-scheme: dark)" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <!-- Head links are never rendered; the inline style only stops text browsers from listing them. -->
+    <link rel="canonical" href={canonical} style="display:none" />
+    {
+      LOCALES.map((alternate) => (
+        <link
+          rel="alternate"
+          hreflang={alternate}
+          href={new URL(localeHome(alternate), Astro.site).href}
+          style="display:none"
+        />
+      ))
+    }
+    <link rel="alternate" hreflang="x-default" href={new URL('/', Astro.site).href} style="display:none" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content={String(ogImage.width)} />
+    <meta property="og:image:height" content={String(ogImage.height)} />
+    <meta property="og:image:alt" content={ogImageAlt} />
+    <meta property="og:locale" content={ogLocale} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
+    <Font cssVariable="--font-sans" preload />
+    <Font cssVariable="--font-mono" />
+    <!-- Runs before the first paint, so a pinned theme never flashes the system one. -->
+    <script is:inline define:vars={{ storageKey: THEME_STORAGE_KEY }}>
+      document.documentElement.classList.add('js');
+      try {
+        const stored = localStorage.getItem(storageKey);
+        if (stored === 'light' || stored === 'dark') document.documentElement.dataset.theme = stored;
+      } catch {
+        // Storage can be blocked: the system theme then applies.
+      }
+    </script>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

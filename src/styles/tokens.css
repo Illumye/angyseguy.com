@@ -1,0 +1,206 @@
+/*
+ * Design tokens.
+ * The page is a cross-section of the computing stack: each layer owns a
+ * palette, and the page darkens and loses its finish on the way down. Layer
+ * palettes live on :root so a boundary can blend two of them.
+ *
+ * Colours are declared once with light-dark(): the system scheme applies by
+ * default, and the appearance switch pins one through `data-theme`.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  --content-max: 1040px;
+  --gutter: clamp(16px, 5vw, 48px);
+  --header-h: 56px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --interface-bg: light-dark(#f5f5f7, #1c1c1e);
+  --interface-fg: light-dark(#1d1d1f, #f5f5f7);
+  --interface-muted: light-dark(#6e6e73, #a1a1a6);
+  --interface-line: light-dark(rgb(29 29 31 / 0.1), rgb(245 245 247 / 0.1));
+  --interface-surface: light-dark(#ffffff, #2c2c2e);
+  --interface-accent: light-dark(#2f5fc4, #8cb4ff);
+
+  --application-bg: light-dark(#e9e9ee, #151517);
+  --application-fg: light-dark(#1d1d1f, #f2f2f5);
+  --application-muted: light-dark(#5e5e66, #9d9da5);
+  --application-line: light-dark(rgb(29 29 31 / 0.14), rgb(242 242 245 / 0.11));
+  --application-surface: light-dark(#f7f7fa, #1f1f22);
+  --application-accent: light-dark(#2f5fc4, #8cb4ff);
+
+  /* From here down the layers stay dark in both schemes; only their depth shifts. */
+  --runtime-bg: light-dark(#17171a, #101012);
+  --runtime-fg: #f2f2f5;
+  --runtime-muted: #a0a0a8;
+  --runtime-line: rgb(242 242 245 / 0.12);
+  --runtime-surface: light-dark(#1f1f23, #19191c);
+  --runtime-accent: #8cb4ff;
+
+  --system-bg: light-dark(#0e0e11, #0a0a0c);
+  --system-fg: #ececf1;
+  --system-muted: #94949c;
+  --system-line: rgb(236 236 241 / 0.11);
+  --system-surface: light-dark(#16161a, #131316);
+  --system-accent: #8cb4ff;
+
+  --hardware-bg: light-dark(#060608, #000000);
+  --hardware-fg: #e6e6ec;
+  --hardware-muted: #8a8a93;
+  --hardware-line: rgb(140 180 255 / 0.16);
+  --hardware-surface: light-dark(#0c0d12, #0a0a0e);
+  --hardware-accent: #8cb4ff;
+
+  /* The x-ray copy of the hero: a blueprint of the interface above it. */
+  --xray-bg: #060a13;
+  --xray-grid: rgb(140 180 255 / 0.06);
+  --xray-grid-major: rgb(140 180 255 / 0.12);
+  --xray-ink: #8cb4ff;
+  --xray-ink-soft: rgb(140 180 255 / 0.62);
+  --xray-box: rgb(140 180 255 / 0.42);
+  --xray-guide: rgb(140 180 255 / 0.5);
+  --xray-guide-soft: rgb(140 180 255 / 0.24);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+/* Every layer exposes the same names, so components never ask where they are. */
+[data-layer='interface'] {
+  --bg: var(--interface-bg);
+  --fg: var(--interface-fg);
+  --muted: var(--interface-muted);
+  --line: var(--interface-line);
+  --surface: var(--interface-surface);
+  --accent: var(--interface-accent);
+  --radius: 28px;
+  --radius-sm: 999px;
+  --pattern: none;
+  --pattern-size: auto;
+}
+
+[data-layer='application'] {
+  --bg: var(--application-bg);
+  --fg: var(--application-fg);
+  --muted: var(--application-muted);
+  --line: var(--application-line);
+  --surface: var(--application-surface);
+  --accent: var(--application-accent);
+  --radius: 18px;
+  --radius-sm: 10px;
+  --pattern: radial-gradient(circle at 1px 1px, var(--application-line) 1px, transparent 1.5px);
+  --pattern-size: 24px 24px;
+}
+
+[data-layer='runtime'] {
+  --bg: var(--runtime-bg);
+  --fg: var(--runtime-fg);
+  --muted: var(--runtime-muted);
+  --line: var(--runtime-line);
+  --surface: var(--runtime-surface);
+  --accent: var(--runtime-accent);
+  --radius: 12px;
+  --radius-sm: 6px;
+  --pattern:
+    linear-gradient(rgb(242 242 245 / 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(242 242 245 / 0.035) 1px, transparent 1px);
+  --pattern-size: 40px 40px;
+}
+
+[data-layer='system'] {
+  --bg: var(--system-bg);
+  --fg: var(--system-fg);
+  --muted: var(--system-muted);
+  --line: var(--system-line);
+  --surface: var(--system-surface);
+  --accent: var(--system-accent);
+  --radius: 6px;
+  --radius-sm: 3px;
+  --pattern:
+    linear-gradient(rgb(140 180 255 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(140 180 255 / 0.05) 1px, transparent 1px);
+  --pattern-size: 20px 20px;
+}
+
+[data-layer='hardware'] {
+  --bg: var(--hardware-bg);
+  --fg: var(--hardware-fg);
+  --muted: var(--hardware-muted);
+  --line: var(--hardware-line);
+  --surface: var(--hardware-surface);
+  --accent: var(--hardware-accent);
+  --radius: 0px;
+  --radius-sm: 0px;
+  --pattern:
+    linear-gradient(rgb(140 180 255 / 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(140 180 255 / 0.09) 1px, transparent 1px),
+    linear-gradient(rgb(140 180 255 / 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(140 180 255 / 0.04) 1px, transparent 1px);
+  --pattern-size: 80px 80px, 80px 80px, 10px 10px, 10px 10px;
+}
+
+/*
+ * The fixed header and rail sit outside the sections: they follow the layer
+ * under the middle of the viewport, which the depth tracker writes on :root.
+ */
+:root,
+:root[data-active-layer='interface'] {
+  --page-bg: var(--interface-bg);
+  --page-fg: var(--interface-fg);
+  --page-muted: var(--interface-muted);
+  --page-line: var(--interface-line);
+  --page-surface: var(--interface-surface);
+  --page-accent: var(--interface-accent);
+}
+
+:root[data-active-layer='application'] {
+  --page-bg: var(--application-bg);
+  --page-fg: var(--application-fg);
+  --page-muted: var(--application-muted);
+  --page-line: var(--application-line);
+  --page-surface: var(--application-surface);
+  --page-accent: var(--application-accent);
+}
+
+:root[data-active-layer='runtime'] {
+  --page-bg: var(--runtime-bg);
+  --page-fg: var(--runtime-fg);
+  --page-muted: var(--runtime-muted);
+  --page-line: var(--runtime-line);
+  --page-surface: var(--runtime-surface);
+  --page-accent: var(--runtime-accent);
+}
+
+:root[data-active-layer='system'] {
+  --page-bg: var(--system-bg);
+  --page-fg: var(--system-fg);
+  --page-muted: var(--system-muted);
+  --page-line: var(--system-line);
+  --page-surface: var(--system-surface);
+  --page-accent: var(--system-accent);
+}
+
+:root[data-active-layer='hardware'] {
+  --page-bg: var(--hardware-bg);
+  --page-fg: var(--hardware-fg);
+  --page-muted: var(--hardware-muted);
+  --page-line: var(--hardware-line);
+  --page-surface: var(--hardware-surface);
+  --page-accent: var(--hardware-accent);
+}
+
+/* Declared last: while the hero is pinned in x-ray, the header joins the blueprint. */
+:root[data-xray-header] {
+  --page-bg: var(--xray-bg);
+  --page-fg: #dce6ff;
+  --page-muted: var(--xray-ink-soft);
+  --page-line: var(--xray-box);
+  --page-surface: #0b1220;
+  --page-accent: var(--xray-ink);
+}

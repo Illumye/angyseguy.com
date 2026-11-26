@@ -1,0 +1,234 @@
+---
+import type { VisualsCopy } from '../../model/types';
+import { BASE_MASK, EAST, LEVEL, NORTH, SOUTH, WEST, poweredTiles } from '../../scripts/net-puzzle/model';
+
+interface Props {
+  copy: VisualsCopy['puzzle'];
+}
+
+const { copy } = Astro.props;
+const powered = poweredTiles(LEVEL);
+// Each pipe runs from the centre of a 64 unit tile to the middle of one side.
+const PIPE_ENDS = [
+  { side: NORTH, x: 32, y: 0 },
+  { side: EAST, x: 64, y: 32 },
+  { side: SOUTH, x: 32, y: 64 },
+  { side: WEST, x: 0, y: 32 },
+] as const;
+---
+
+<div class="net" data-net-puzzle data-solved-text={copy.solved}>
+  <div class="net__frame">
+    <div class="net__board" role="group" aria-label={copy.boardLabel} aria-describedby="net-status">
+      {
+        LEVEL.tiles.map((tile, index) => (
+          <button
+            type="button"
+            class="net__tile"
+            data-tile={index}
+            data-powered={powered.has(index) ? '' : undefined}
+            style={`--turns: ${tile.turns}`}
+            aria-label={`${copy.tile} ${index + 1}`}
+          >
+            <svg class="net__pipe" viewBox="0 0 64 64" aria-hidden="true">
+              {PIPE_ENDS.filter(({ side }) => (BASE_MASK[tile.kind] & side) !== 0).map(({ x, y }) => (
+                <line x1="32" y1="32" x2={x} y2={y} />
+              ))}
+              {tile.kind === 'source' && <rect class="net__source" x="19" y="19" width="26" height="26" rx="5" />}
+              {tile.kind === 'endpoint' && <rect class="net__terminal" x="22" y="22" width="20" height="20" rx="4" />}
+              {(tile.kind === 'corner' || tile.kind === 'tee') && <circle class="net__joint" cx="32" cy="32" r="3.5" />}
+            </svg>
+          </button>
+        ))
+      }
+    </div>
+    <!-- Instructions only make sense once the board responds; the link only once it is solved. -->
+    <p class="net__status" data-enhance style="display:none">
+      <span id="net-status" data-net-status aria-live="polite">{copy.hint}</span>
+      <a class="net__play" href={copy.play.href} data-net-play style="display:none">{copy.play.label}</a>
+    </p>
+  </div>
+  <ol class="net__pipeline" role="list">
+    {copy.pipeline.map((step) => <li>{step}</li>)}
+  </ol>
+  <figure class="net__magic">
+    <p><code>00 <mark>61 73 6d</mark> 01 00 00 00</code></p>
+    <figcaption>{copy.magicCaption}</figcaption>
+  </figure>
+</div>
+
+<script>
+  import { mountNetPuzzle } from '../../scripts/net-puzzle/view';
+
+  document.querySelectorAll<HTMLElement>('[data-net-puzzle]').forEach((root) => mountNetPuzzle(root));
+</script>
+
+<style>
+  .net {
+    display: grid;
+    gap: 22px;
+  }
+
+  .net__frame {
+    display: grid;
+    justify-items: center;
+    gap: 20px;
+    padding: clamp(20px, 3vw, 32px);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    transition: box-shadow 0.6s var(--ease-out);
+  }
+
+  .net__board {
+    --tile: clamp(72px, 21vw, 96px);
+    display: grid;
+    grid-template-columns: repeat(3, var(--tile));
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+
+  .net__tile {
+    --pipe: color-mix(in srgb, var(--fg) 32%, transparent);
+    width: var(--tile);
+    aspect-ratio: 1;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: inset 0 0 0 0.5px var(--line);
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+
+  .net__tile:hover {
+    background: color-mix(in srgb, var(--fg) 4%, transparent);
+  }
+
+  .net__tile:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .net__tile[data-powered] {
+    --pipe: var(--accent);
+  }
+
+  .net__tile[aria-disabled='true'] {
+    cursor: default;
+  }
+
+  .net__pipe {
+    width: 100%;
+    height: 100%;
+    transform: rotate(calc(var(--turns, 0) * 90deg));
+    transition: transform 0.32s var(--ease-out);
+  }
+
+  .net__tile[data-powered] .net__pipe {
+    filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 50%, transparent));
+  }
+
+  .net__pipe line {
+    stroke: var(--pipe);
+    stroke-width: 7;
+    transition: stroke 0.3s;
+  }
+
+  .net__joint {
+    fill: var(--pipe);
+    transition: fill 0.3s;
+  }
+
+  .net__terminal {
+    fill: var(--surface);
+    stroke: var(--pipe);
+    stroke-width: 3;
+    transition:
+      fill 0.3s,
+      stroke 0.3s;
+  }
+
+  .net__tile[data-powered] .net__terminal {
+    fill: color-mix(in srgb, var(--accent) 30%, var(--surface));
+  }
+
+  .net__source {
+    fill: var(--accent);
+  }
+
+  .net[data-solved] .net__frame {
+    box-shadow:
+      0 0 0 1px var(--accent),
+      0 0 64px -12px color-mix(in srgb, var(--accent) 60%, transparent);
+  }
+
+  .net__status {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 12px;
+    max-width: 26rem;
+    font-size: 0.875rem;
+    text-align: center;
+    color: var(--muted);
+  }
+
+  .net[data-solved] .net__status {
+    color: var(--fg);
+  }
+
+  .net__play {
+    font-weight: 560;
+    color: var(--accent);
+  }
+
+  .net__pipeline {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 22px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  .net__pipeline li {
+    position: relative;
+    padding: 5px 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+  }
+
+  .net__pipeline li:not(:last-child)::after {
+    content: '→';
+    position: absolute;
+    top: 50%;
+    right: -17px;
+    color: var(--accent);
+    transform: translateY(-50%);
+  }
+
+  .net__magic {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: baseline;
+    gap: 6px 14px;
+    font-size: 0.8125rem;
+    text-align: center;
+    color: var(--muted);
+  }
+
+  /* Every WebAssembly module starts with "\0asm" followed by version 1. */
+  .net__magic code {
+    font-size: 0.8125rem;
+    word-spacing: 0.25em;
+    color: var(--fg);
+  }
+
+  /* 61 73 6d spells "asm": the bytes that make the header recognisable. */
+  .net__magic mark {
+    color: var(--accent);
+    background: none;
+  }
+</style>

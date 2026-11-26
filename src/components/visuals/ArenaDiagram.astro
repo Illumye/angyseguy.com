@@ -1,0 +1,169 @@
+---
+import type { VisualsCopy } from '../../model/types';
+
+interface Props {
+  copy: VisualsCopy['arena'];
+}
+
+interface Block {
+  readonly label: string;
+  readonly size: number;
+}
+
+interface Region {
+  readonly blocks: readonly Block[];
+}
+
+const { copy } = Astro.props;
+const REGION_SIZE = 256;
+const [str, error, path, argv] = copy.blocks;
+// The first region is filled exactly, so the next allocation has to chain a second one.
+const REGIONS: readonly Region[] = [
+  {
+    blocks: [
+      { label: str, size: 48 },
+      { label: error, size: 80 },
+      { label: path, size: 128 },
+    ],
+  },
+  { blocks: [{ label: argv, size: 96 }] },
+];
+
+const usedBytes = (region: Region): number => region.blocks.reduce((total, block) => total + block.size, 0);
+---
+
+<figure class="arena">
+  <p class="arena__title"><code>kit_arena</code> {copy.title}</p>
+  <div class="arena__regions">
+    {
+      REGIONS.map((region, index) => {
+        const used = usedBytes(region);
+        const full = used >= REGION_SIZE;
+        return (
+          <div class="arena__region">
+            <p class="arena__meta">
+              <span>{`${copy.region} ${index + 1}`}</span>
+              <span class="text-only"> — </span>
+              <span>{`${used} / ${REGION_SIZE} ${copy.unit}${full ? ` · ${copy.full}` : ''}`}</span>
+            </p>
+            <ol
+              class="arena__bar"
+              role="list"
+              style={`--used: ${used / REGION_SIZE}`}
+              data-cursor={full ? undefined : copy.cursor}
+            >
+              {region.blocks.map((block) => (
+                <li class="arena__block" style={`--share: ${block.size / REGION_SIZE}`}>
+                  {block.label}
+                  <span class="visually-hidden">{`, ${block.size} ${copy.unit}`}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        );
+      })
+    }
+  </div>
+  <figcaption class="arena__caption">{copy.caption}</figcaption>
+</figure>
+
+<style>
+  .arena {
+    padding: clamp(20px, 3vw, 28px);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+
+  .arena__title {
+    margin-bottom: 26px;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  .arena__title code {
+    margin-right: 0.35em;
+    font-size: 0.8125rem;
+    color: var(--accent);
+  }
+
+  .arena__regions {
+    display: grid;
+    gap: 40px;
+  }
+
+  .arena__meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--muted);
+  }
+
+  /* Free space is the bar's own hatching, so only allocations are elements. */
+  .arena__bar {
+    position: relative;
+    display: flex;
+    height: 52px;
+    background: repeating-linear-gradient(135deg, var(--line) 0 1px, transparent 1px 8px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+  }
+
+  .arena__block {
+    display: grid;
+    flex: 0 0 calc(var(--share) * 100%);
+    place-items: center;
+    overflow: hidden;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--fg);
+    background: color-mix(in srgb, var(--accent) 16%, var(--surface));
+    box-shadow: inset -1px 0 0 var(--bg);
+  }
+
+  /* The bump cursor and its label are drawn by the bar: decoration, not content. */
+  .arena__bar[data-cursor]::after {
+    content: '';
+    position: absolute;
+    top: -6px;
+    bottom: -6px;
+    left: calc(var(--used) * 100%);
+    width: 2px;
+    background: var(--accent);
+    animation: arena-blink 1.1s steps(1) infinite;
+  }
+
+  .arena__bar[data-cursor]::before {
+    content: attr(data-cursor);
+    position: absolute;
+    top: calc(100% + 10px);
+    left: calc(var(--used) * 100%);
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    white-space: nowrap;
+    color: var(--accent);
+    transform: translateX(-50%);
+  }
+
+  @keyframes arena-blink {
+    50% {
+      opacity: 0.25;
+    }
+  }
+
+  .arena__caption {
+    max-width: 32rem;
+    margin-top: 40px;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .arena__bar[data-cursor]::after {
+      animation: none;
+    }
+  }
+</style>

@@ -1,0 +1,238 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import bibliotheques from '../../assets/ukit/bibliotheques.webp';
+import planning from '../../assets/ukit/planning.webp';
+import resto from '../../assets/ukit/resto.webp';
+import salles from '../../assets/ukit/salles.webp';
+import type { UkitScreenId, VisualsCopy } from '../../model/types';
+
+interface Props {
+  copy: VisualsCopy['phone'];
+}
+
+const { copy } = Astro.props;
+const CAPTURES: Readonly<Record<UkitScreenId, ImageMetadata>> = { planning, resto, bibliotheques, salles };
+// Without the script only the first capture exists, so text readers get one description.
+const ENHANCEMENT = { 'data-enhance': '', style: 'display:none' } as const;
+---
+
+<figure class="phone" data-ukit-phone>
+  <div class="phone__frame">
+    <div class="phone__device">
+      {
+        copy.screens.map((screen, index) => (
+          <Image
+            class="phone__screen"
+            src={CAPTURES[screen.id]}
+            alt={screen.alt}
+            widths={[300, 450, 600]}
+            sizes="(min-width: 900px) 290px, 62vw"
+            {...(index > 0 ? ENHANCEMENT : {})}
+          />
+        ))
+      }
+    </div>
+    <ul class="phone__badges" role="list">
+      {copy.badges.map((badge, index) => <li class={`phone__badge phone__badge--${index + 1}`}>{badge}</li>)}
+    </ul>
+  </div>
+  <!--
+    The other captures and their switch need the script, which reveals them together.
+    The guard sits on a wrapper: text browsers ignore display:none on form controls.
+  -->
+  <div data-enhance style="display:none">
+    <fieldset class="phone__screens">
+      <legend class="visually-hidden">{copy.screensLabel}</legend>
+      {
+        copy.screens.map((screen, index) => (
+          <label class="phone__tab">
+            <input type="radio" name="ukit-screen" value={screen.id} checked={index === 0} />
+            <span>{screen.label}</span>
+          </label>
+        ))
+      }
+    </fieldset>
+  </div>
+</figure>
+
+<script>
+  import { revealWithin } from '../../scripts/enhance';
+
+  // Switching itself is pure CSS (:has on the checked radio); the script only unlocks it.
+  document.querySelectorAll<HTMLElement>('[data-ukit-phone]').forEach((phone) => revealWithin(phone));
+</script>
+
+<style>
+  .phone {
+    display: grid;
+    justify-items: center;
+    gap: 32px;
+    padding-block: 16px;
+  }
+
+  .phone__frame {
+    position: relative;
+    width: min(290px, 62vw);
+  }
+
+  .phone__device {
+    position: relative;
+    aspect-ratio: 780 / 1688;
+    border-radius: 48px;
+    background: linear-gradient(150deg, #3a3a3d, #121214 42%, #2a2a2d);
+    box-shadow:
+      inset 0 0 0 1.5px rgb(255 255 255 / 0.08),
+      0 0 0 1px rgb(0 0 0 / 0.08),
+      0 44px 80px -32px rgb(0 0 0 / 0.45),
+      0 22px 40px -26px rgb(0 0 0 / 0.35);
+  }
+
+  /* Hidden captures leave the accessibility tree too, so only the shown one is announced. */
+  .phone__screen {
+    position: absolute;
+    inset: 9px;
+    width: calc(100% - 18px);
+    height: calc(100% - 18px);
+    object-fit: cover;
+    border-radius: 40px;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.45s var(--ease-out),
+      visibility 0s linear 0.45s;
+  }
+
+  /* Without :has() support the first capture simply stays on screen. */
+  .phone__screen:first-of-type {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .phone:has(.phone__tab input:checked) .phone__screen {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  /* One line per capture: the checked option shows the capture of the same rank. */
+  .phone:has(.phone__tab:nth-of-type(1) input:checked) .phone__screen:nth-of-type(1),
+  .phone:has(.phone__tab:nth-of-type(2) input:checked) .phone__screen:nth-of-type(2),
+  .phone:has(.phone__tab:nth-of-type(3) input:checked) .phone__screen:nth-of-type(3),
+  .phone:has(.phone__tab:nth-of-type(4) input:checked) .phone__screen:nth-of-type(4) {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  /* A plain list without CSS; on screen the items float around the device. */
+  .phone__badge {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 15px;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 560;
+    white-space: nowrap;
+    color: var(--fg);
+    background: color-mix(in srgb, var(--surface) 76%, transparent);
+    box-shadow:
+      inset 0 0 0 1px var(--line),
+      0 14px 34px -14px rgb(0 0 0 / 0.28);
+    -webkit-backdrop-filter: blur(18px) saturate(1.8);
+    backdrop-filter: blur(18px) saturate(1.8);
+  }
+
+  .phone__badge::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .phone__badge--1 {
+    top: 15%;
+    left: -26%;
+  }
+
+  .phone__badge--2 {
+    top: 47%;
+    right: -30%;
+  }
+
+  .phone__badge--3 {
+    bottom: 13%;
+    left: -20%;
+  }
+
+  .phone__screens {
+    display: inline-flex;
+    gap: 2px;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 3px;
+    border: 0;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--fg) 7%, transparent);
+  }
+
+  .phone__tab {
+    position: relative;
+  }
+
+  /* The native radio keeps arrow keys and announcements; only its look is replaced. */
+  .phone__tab input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .phone__tab span {
+    display: block;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 550;
+    color: var(--muted);
+    transition:
+      color 0.25s,
+      background-color 0.25s,
+      box-shadow 0.25s;
+  }
+
+  .phone__tab input:checked + span {
+    color: var(--fg);
+    background: var(--surface);
+    box-shadow:
+      0 1px 3px rgb(0 0 0 / 0.12),
+      0 0 0 0.5px rgb(0 0 0 / 0.06);
+  }
+
+  .phone__tab input:focus-visible + span {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 559px) {
+    .phone__badge--1 {
+      left: -12%;
+    }
+
+    .phone__badge--2 {
+      right: -14%;
+    }
+
+    .phone__badge--3 {
+      left: -8%;
+    }
+
+    .phone__tab span {
+      padding: 6px 11px;
+      font-size: 0.75rem;
+    }
+  }
+</style>

@@ -1,0 +1,133 @@
+---
+import type { VisualsCopy } from '../../model/types';
+
+interface Props {
+  copy: VisualsCopy['events'];
+}
+
+interface LogLine {
+  readonly cells: readonly string[];
+  readonly command?: boolean;
+}
+
+const { copy } = Astro.props;
+// What a left click becomes on the kernel side: a press, a release, each closed by a sync.
+const EVENTS = [
+  ['EV_KEY', 'BTN_LEFT', '1'],
+  ['EV_SYN', 'SYN_REPORT', '0'],
+  ['EV_KEY', 'BTN_LEFT', '0'],
+  ['EV_SYN', 'SYN_REPORT', '0'],
+] as const;
+// Cells carry trailing spaces so the log lines up as plain text; on screen a grid
+// aligns them and the trailing spaces collapse.
+const LINES: readonly LogLine[] = [
+  { cells: ['$ ', 'ydotool click 0xC0'], command: true },
+  ...EVENTS.map(([type, code, value]) => ({ cells: [type.padEnd(8), code.padEnd(12), value] })),
+];
+---
+
+<figure class="events">
+  <div class="events__window">
+    <p class="events__bar">/dev/uinput</p>
+    <!-- Kept on one line: whitespace inside <pre> is content. -->
+    <pre class="events__log"><code>{LINES.map((line, row) => <><span class:list={['events__line', { 'events__line--command': line.command }]} style={`--row: ${row}`}>{line.cells.map((cell) => <span>{cell}</span>)}</span>{row < LINES.length - 1 && '\n'}</>)}</code></pre>
+  </div>
+  <figcaption class="events__caption">{copy.caption}</figcaption>
+</figure>
+
+<style>
+  .events {
+    display: grid;
+    gap: 16px;
+  }
+
+  .events__window {
+    overflow: hidden;
+    background: color-mix(in srgb, var(--bg) 55%, #000);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+
+  .events__bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--muted);
+    border-bottom: 1px solid var(--line);
+  }
+
+  /* Activity light, as on the device the events are written to. */
+  .events__bar::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+  }
+
+  /* The text alignment is for readers without CSS; on screen the grid takes over. */
+  .events__log {
+    display: grid;
+    gap: 6px;
+    padding: 18px 16px 22px;
+    font-size: 0.8125rem;
+    white-space: normal;
+  }
+
+  .events__line {
+    display: grid;
+    grid-template-columns: 8ch 12ch 2ch;
+    gap: 8px;
+    color: var(--fg);
+    opacity: 0;
+    animation: events-line 6s var(--ease-out) infinite;
+    animation-delay: calc(var(--row) * 0.45s);
+  }
+
+  .events__line > span:last-child {
+    text-align: right;
+    color: var(--accent);
+  }
+
+  .events__line--command {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+
+  .events__line--command > span:first-child {
+    color: var(--muted);
+  }
+
+  @keyframes events-line {
+    0% {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    6%,
+    78% {
+      opacity: 1;
+      transform: none;
+    }
+    90%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  .events__caption {
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .events__line {
+      opacity: 1;
+      animation: none;
+    }
+  }
+</style>

@@ -1,0 +1,360 @@
+---
+import type { HeroCopy } from '../model/types';
+import { INSPECTED_PROPERTIES } from '../scripts/xray-measure';
+
+interface Props {
+  copy: HeroCopy;
+}
+
+const { copy } = Astro.props;
+// Parts only the x-ray copy shows. Hidden inline, so text browsers skip them as well.
+const XRAY_ONLY = 'display:none';
+---
+
+<div class="hero-content">
+  <div class="hero-content__main">
+    <h1 class="hero-content__name" id="hero-title" data-name data-box="h1">
+      {
+        copy.nameLines.map((line, index) => (
+          <>
+            {index > 0 && ' '}
+            <span class="hero-content__line" data-line={index === 0 ? '' : undefined}>
+              {line}
+              {index === 0 && (
+                <>
+                  <span class="hero-content__guide" style={`${XRAY_ONLY}; top: var(--g-cap, 18%)`}>
+                    {copy.guides.cap}
+                  </span>
+                  <span class="hero-content__guide" style={`${XRAY_ONLY}; top: var(--g-x, 40%)`}>
+                    {copy.guides.xHeight}
+                  </span>
+                  <span class="hero-content__guide" style={`${XRAY_ONLY}; top: var(--g-base, 80%)`}>
+                    {copy.guides.baseline}
+                  </span>
+                </>
+              )}
+            </span>
+          </>
+        ))
+      }
+    </h1>
+    <p class="hero-content__lead" data-box="p.lead">{copy.lead}</p>
+    <div class="hero-content__actions" data-enhance style="display:none">
+      <button type="button" class="hero-content__toggle" aria-pressed="false" data-xray-toggle data-box="button">
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <circle cx="8" cy="8" r="5.25"></circle>
+          <path d="M8 1v2.5M8 12.5V15M1 8h2.5M12.5 8H15"></path>
+        </svg>
+        <span data-xray-toggle-label>{copy.toggleOn}</span>
+      </button>
+      <p class="hero-content__hint">
+        <span class="hero-content__hint-pointer">{copy.hintPointer}</span>
+        <span class="hero-content__hint-touch">{copy.hintTouch}</span>
+      </p>
+    </div>
+    <div class="hero-content__inspector" style={XRAY_ONLY}>
+      <p class="hero-content__inspector-title">
+        <span>h1</span>
+        <span>{copy.inspectorTitle}</span>
+      </p>
+      <dl>
+        {
+          INSPECTED_PROPERTIES.map((property) => (
+            <div>
+              <dt>{property}</dt>
+              <dd data-prop={property}>…</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </div>
+  <a class="hero-content__descend" href="#interface" data-box="a" data-enhance style="display:none">
+    <span>{copy.descend}</span>
+    <span class="hero-content__descend-line" aria-hidden="true"></span>
+  </a>
+</div>
+
+<style>
+  .hero-content {
+    position: relative;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    min-height: 100svh;
+    max-width: var(--content-max);
+    margin-inline: auto;
+    padding: calc(var(--header-h) + clamp(32px, 7vh, 88px)) var(--gutter) clamp(28px, 5vh, 48px);
+  }
+
+  .hero-content__main {
+    position: relative;
+    align-self: center;
+  }
+
+  .hero-content__name {
+    /* Pulls the A back so its diagonal lines up optically with the text below. */
+    margin-left: -0.045em;
+    font-size: clamp(3.5rem, 12.5vw, 10.5rem);
+    font-weight: 680;
+    line-height: 0.9;
+    letter-spacing: -0.052em;
+  }
+
+  .hero-content__line {
+    display: block;
+  }
+
+  .hero-content__lead {
+    max-width: 34rem;
+    margin-top: clamp(24px, 4vh, 40px);
+    font-size: clamp(1.125rem, 1.7vw, 1.375rem);
+    line-height: 1.45;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+
+  .hero-content__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 18px;
+    margin-top: clamp(28px, 4.5vh, 44px);
+  }
+
+  .hero-content__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 44px;
+    padding: 0 20px 0 16px;
+    border: 0;
+    border-radius: 999px;
+    font-size: 0.9375rem;
+    font-weight: 560;
+    line-height: 1;
+    color: var(--bg);
+    background: var(--fg);
+    cursor: pointer;
+    transition: transform 0.25s var(--ease-out);
+  }
+
+  .hero-content__toggle:hover {
+    transform: translateY(-1px);
+  }
+
+  .hero-content__toggle:active {
+    transform: scale(0.98);
+  }
+
+  .hero-content__toggle svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+
+  .hero-content__hint {
+    font-size: 0.9375rem;
+    color: var(--muted);
+  }
+
+  .hero-content__hint-touch {
+    display: none;
+  }
+
+  @media (hover: none), (pointer: coarse) {
+    .hero-content__hint-pointer {
+      display: none;
+    }
+
+    .hero-content__hint-touch {
+      display: inline;
+    }
+  }
+
+  .hero-content__descend {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    justify-self: start;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    text-transform: lowercase;
+    color: var(--muted);
+  }
+
+  .hero-content__descend-line {
+    position: relative;
+    width: 1px;
+    height: 48px;
+    margin-left: 3px;
+    overflow: hidden;
+    background: var(--line);
+  }
+
+  .hero-content__descend-line::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--fg);
+    transform: translateY(-100%);
+    animation: hero-descend 2.2s var(--ease-out) infinite;
+  }
+
+  @keyframes hero-descend {
+    0% {
+      transform: translateY(-100%);
+    }
+    70%,
+    100% {
+      transform: translateY(100%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-content__descend-line::after {
+      animation: none;
+      transform: none;
+      opacity: 0.4;
+    }
+  }
+
+  /*
+   * Blueprint copy, cloned from the surface by the lens script: same boxes, drawn
+   * as outlines with their real measurements. Its x-ray-only parts are hidden
+   * inline on the surface, hence the !important needed to reveal them here.
+   */
+  .hero-content[data-variant='xray'] {
+    color: var(--xray-ink-soft);
+  }
+
+  [data-variant='xray'] .hero-content__name {
+    color: transparent;
+    -webkit-text-stroke: 1px var(--xray-ink);
+  }
+
+  [data-variant='xray'] .hero-content__lead,
+  [data-variant='xray'] .hero-content__hint,
+  [data-variant='xray'] .hero-content__descend {
+    color: var(--xray-ink-soft);
+  }
+
+  [data-variant='xray'] .hero-content__toggle {
+    color: var(--xray-ink);
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--xray-box);
+  }
+
+  [data-variant='xray'] .hero-content__descend-line {
+    background: var(--xray-box);
+  }
+
+  [data-variant='xray'] .hero-content__descend-line::after {
+    background: var(--xray-ink);
+  }
+
+  [data-variant='xray'] [data-box] {
+    position: relative;
+    outline: 1px dashed var(--xray-box);
+    outline-offset: 4px;
+  }
+
+  [data-variant='xray'] [data-box]::before {
+    content: attr(data-box) '\2003' attr(data-box-size);
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: -4px;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 450;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    color: var(--xray-ink);
+    -webkit-text-stroke: 0;
+  }
+
+  [data-variant='xray'] .hero-content__line {
+    position: relative;
+  }
+
+  [data-variant='xray'] .hero-content__line::after {
+    content: '';
+    position: absolute;
+    inset: 0 -100vw;
+    pointer-events: none;
+    background:
+      linear-gradient(var(--xray-guide), var(--xray-guide)) 0 var(--g-cap, 18%) / 100% 1px no-repeat,
+      linear-gradient(var(--xray-guide-soft), var(--xray-guide-soft)) 0 var(--g-x, 40%) / 100% 1px no-repeat,
+      linear-gradient(var(--xray-guide), var(--xray-guide)) 0 var(--g-base, 80%) / 100% 1px no-repeat;
+  }
+
+  .hero-content__guide {
+    position: absolute;
+    right: 0;
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    font-weight: 450;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    color: var(--xray-ink-soft);
+    -webkit-text-stroke: 0;
+    transform: translateY(calc(-100% - 4px));
+  }
+
+  [data-variant='xray'] .hero-content__guide {
+    display: block !important;
+  }
+
+  /* Sits beside the lead, below the name, so it never covers the type guides. */
+  .hero-content__inspector {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 236px;
+    padding: 14px 16px 16px;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1.5;
+    color: var(--xray-ink-soft);
+    background: rgb(6 10 19 / 0.82);
+    border: 1px solid var(--xray-box);
+    border-radius: 10px;
+  }
+
+  @media (min-width: 1100px) {
+    [data-variant='xray'] .hero-content__inspector {
+      display: block !important;
+    }
+  }
+
+  .hero-content__inspector-title {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    color: var(--xray-ink);
+    border-bottom: 1px solid var(--xray-box);
+  }
+
+  .hero-content__inspector dl {
+    display: grid;
+    gap: 4px;
+  }
+
+  .hero-content__inspector dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .hero-content__inspector dd {
+    text-align: right;
+    color: var(--xray-ink);
+  }
+</style>

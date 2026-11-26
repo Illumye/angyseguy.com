@@ -1,0 +1,83 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { layerEntry, orderedLayers } from '../i18n';
+import type { HomeContent } from '../model/types';
+import DepthRail from './DepthRail.astro';
+import Hero from './Hero.astro';
+import LayerBoundary from './LayerBoundary.astro';
+import LayerSection from './LayerSection.astro';
+import ProjectFeature from './ProjectFeature.astro';
+import SiteFooter from './SiteFooter.astro';
+import SiteHeader from './SiteHeader.astro';
+import ArenaDiagram from './visuals/ArenaDiagram.astro';
+import InputEvents from './visuals/InputEvents.astro';
+import MipsPipeline from './visuals/MipsPipeline.astro';
+import NetPuzzle from './visuals/NetPuzzle.astro';
+import PhoneMockup from './visuals/PhoneMockup.astro';
+import ServiceDiagram from './visuals/ServiceDiagram.astro';
+
+interface Props {
+  content: HomeContent;
+}
+
+const { content } = Astro.props;
+const { projects, visuals, boundaries, stackLabel, plainLabels } = content;
+const layers = orderedLayers(content);
+---
+
+<BaseLayout
+  locale={content.locale}
+  title={content.meta.title}
+  description={content.meta.description}
+  ogImageAlt={content.meta.ogImageAlt}
+>
+  <SiteHeader copy={content.header} layers={layers} />
+  <DepthRail label={content.header.railLabel} layers={layers} />
+  <main id="main">
+    <Hero copy={content.hero} />
+
+    <LayerSection layer={layerEntry(content, 'interface')}>
+      <ProjectFeature id="project-ukit" project={projects.ukit} stackLabel={stackLabel} plainLabels={plainLabels}>
+        <PhoneMockup copy={visuals.phone} />
+      </ProjectFeature>
+    </LayerSection>
+    <LayerBoundary from="interface" to="application" label={boundaries.interface} />
+
+    <LayerSection layer={layerEntry(content, 'application')}>
+      <ProjectFeature id="project-m3h" project={projects.m3h} stackLabel={stackLabel} plainLabels={plainLabels} reverse>
+        <ServiceDiagram copy={visuals.services} />
+      </ProjectFeature>
+    </LayerSection>
+    <LayerBoundary from="application" to="runtime" label={boundaries.application} />
+
+    <LayerSection layer={layerEntry(content, 'runtime')}>
+      <ProjectFeature id="project-net" project={projects.net} stackLabel={stackLabel} plainLabels={plainLabels}>
+        <NetPuzzle copy={visuals.puzzle} />
+      </ProjectFeature>
+    </LayerSection>
+    <LayerBoundary from="runtime" to="system" label={boundaries.runtime} />
+
+    <LayerSection layer={layerEntry(content, 'system')}>
+      <ProjectFeature id="project-kit" project={projects.kit} stackLabel={stackLabel} plainLabels={plainLabels} reverse>
+        <ArenaDiagram copy={visuals.arena} />
+      </ProjectFeature>
+      <ProjectFeature id="project-autoclicker" project={projects.autoclicker} stackLabel={stackLabel} plainLabels={plainLabels}>
+        <InputEvents copy={visuals.events} />
+      </ProjectFeature>
+    </LayerSection>
+    <LayerBoundary from="system" to="hardware" label={boundaries.system} />
+
+    <LayerSection layer={layerEntry(content, 'hardware')}>
+      <ProjectFeature id="project-now" project={projects.now} stackLabel={stackLabel} plainLabels={plainLabels} reverse>
+        <MipsPipeline copy={visuals.pipeline} />
+      </ProjectFeature>
+    </LayerSection>
+  </main>
+  <SiteFooter copy={content.contact} />
+</BaseLayout>
+
+<script>
+  import { mountReveal } from '../scripts/reveal';
+
+  mountReveal();
+</script>

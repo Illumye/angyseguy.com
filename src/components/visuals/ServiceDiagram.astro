@@ -1,0 +1,244 @@
+---
+import type { VisualsCopy } from '../../model/types';
+
+interface Props {
+  copy: VisualsCopy['services'];
+}
+
+const { copy } = Astro.props;
+---
+
+<figure class="services">
+  <ol class="services__flow" role="list">
+    {
+      copy.nodes.map((node, index) => (
+        <li class:list={['services__node', { 'services__node--core': index === 1 }]} data-out={copy.edges[index]}>
+          <span class="services__name">{node.name}</span>
+          <ul class="services__tech" role="list">
+            {node.tech.map((line) => (
+              <li>{line}</li>
+            ))}
+          </ul>
+        </li>
+      ))
+    }
+  </ol>
+  <figcaption class="services__steps">
+    <ol role="list">
+      {copy.steps.map((step) => <li>{step}</li>)}
+    </ol>
+  </figcaption>
+</figure>
+
+<style>
+  /* One registered progress value drives the packets in both orientations. */
+  @property --services-progress {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: 0;
+  }
+
+  .services {
+    --edge: clamp(40px, 6vw, 64px);
+    padding: clamp(20px, 3vw, 32px);
+    background: color-mix(in srgb, var(--surface) 72%, transparent);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+
+  .services__flow {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: center;
+    column-gap: var(--edge);
+  }
+
+  .services__node {
+    position: relative;
+    display: grid;
+    gap: 2px;
+    padding: 14px 10px;
+    text-align: center;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+  }
+
+  .services__node--core {
+    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 10%, transparent);
+  }
+
+  .services__name {
+    margin-bottom: 4px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .services__tech {
+    display: grid;
+    gap: 2px;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--muted);
+  }
+
+  /* Edge to the next node, drawn by the node itself: a dashed wire with its protocol on top. */
+  .services__node[data-out]::after {
+    content: attr(data-out);
+    position: absolute;
+    bottom: 50%;
+    left: calc(100% + 1px);
+    width: calc(var(--edge) - 2px);
+    padding-bottom: 7px;
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    font-weight: 400;
+    line-height: 1;
+    text-align: center;
+    color: var(--muted);
+    border-bottom: 1px dashed color-mix(in srgb, var(--muted) 70%, transparent);
+  }
+
+  /* The packet travelling along that wire. */
+  .services__node[data-out]::before {
+    content: '';
+    position: absolute;
+    top: calc(50% - 3.5px);
+    left: calc(100% + var(--services-progress) * (var(--edge) - 7px));
+    z-index: 1;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent);
+    opacity: 0;
+    animation: 4.8s linear infinite;
+  }
+
+  .services__node:nth-child(1)::before {
+    animation-name: services-client;
+  }
+
+  .services__node:nth-child(2)::before {
+    animation-name: services-database;
+  }
+
+  /* Request out to the API, then the response back once the database has answered. */
+  @keyframes services-client {
+    0% {
+      --services-progress: 0;
+      opacity: 0;
+    }
+    3% {
+      opacity: 1;
+    }
+    22% {
+      --services-progress: 1;
+      opacity: 1;
+    }
+    25%,
+    75% {
+      --services-progress: 1;
+      opacity: 0;
+    }
+    78% {
+      opacity: 1;
+    }
+    97% {
+      --services-progress: 0;
+      opacity: 1;
+    }
+    100% {
+      --services-progress: 0;
+      opacity: 0;
+    }
+  }
+
+  @keyframes services-database {
+    0%,
+    25% {
+      --services-progress: 0;
+      opacity: 0;
+    }
+    28% {
+      opacity: 1;
+    }
+    48%,
+    52% {
+      --services-progress: 1;
+    }
+    72% {
+      --services-progress: 0;
+      opacity: 1;
+    }
+    75%,
+    100% {
+      --services-progress: 0;
+      opacity: 0;
+    }
+  }
+
+  .services__steps {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+  }
+
+  .services__steps ol {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 10px 24px;
+    counter-reset: step;
+  }
+
+  .services__steps li {
+    display: flex;
+    gap: 12px;
+    font-size: 0.875rem;
+    color: var(--muted);
+    counter-increment: step;
+  }
+
+  /* Generated, so text readers get the list's own numbering instead of a second one. */
+  .services__steps li::before {
+    content: counter(step, decimal-leading-zero);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.75;
+    color: var(--accent);
+  }
+
+  @media (max-width: 559px) {
+    .services__flow {
+      grid-template-columns: 1fr;
+      row-gap: var(--edge);
+    }
+
+    .services__node[data-out]::after {
+      top: calc(100% + 1px);
+      bottom: auto;
+      left: 50%;
+      display: flex;
+      align-items: center;
+      width: auto;
+      height: calc(var(--edge) - 2px);
+      padding: 0 0 0 12px;
+      text-align: left;
+      border-bottom: 0;
+      border-left: 1px dashed color-mix(in srgb, var(--muted) 70%, transparent);
+    }
+
+    .services__node[data-out]::before {
+      top: calc(100% + var(--services-progress) * (var(--edge) - 7px));
+      left: calc(50% - 3px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .services__node[data-out]::before {
+      display: none;
+    }
+  }
+</style>

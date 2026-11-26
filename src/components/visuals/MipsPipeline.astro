@@ -1,0 +1,241 @@
+---
+import type { VisualsCopy } from '../../model/types';
+
+interface Props {
+  copy: VisualsCopy['pipeline'];
+}
+
+interface Instruction {
+  readonly offset: string;
+  readonly encoding: string;
+  readonly mnemonic: string;
+  readonly operands: string;
+  readonly comment?: string;
+}
+
+const { copy } = Astro.props;
+// A user program ending through the Exit system call; the encodings are real MIPS32.
+const PROGRAM: readonly Instruction[] = [
+  { offset: '00', encoding: '27bdffe8', mnemonic: 'addiu', operands: '$sp, $sp, -24' },
+  { offset: '04', encoding: 'afbf0014', mnemonic: 'sw', operands: '$ra, 20($sp)' },
+  { offset: '08', encoding: '00002021', mnemonic: 'move', operands: '$a0, $zero', comment: copy.comments.exitCode },
+  { offset: '0c', encoding: '24020001', mnemonic: 'addiu', operands: '$v0, $zero, 1', comment: copy.comments.exit },
+  { offset: '10', encoding: '0000000c', mnemonic: 'syscall', operands: '' },
+];
+const STAGES = ['IF', 'ID', 'EX', 'MEM', 'WB'] as const;
+const CYCLES = PROGRAM.length + STAGES.length - 1;
+const CYCLE_NUMBERS = Array.from({ length: CYCLES }, (_, cycle) => cycle + 1);
+
+/** Stage an instruction occupies at a clock cycle: each one enters a cycle after the previous. */
+const stageAt = (row: number, cycle: number): (typeof STAGES)[number] | undefined => {
+  const step = cycle - row;
+  return step >= 0 && step < STAGES.length ? STAGES[step] : undefined;
+};
+---
+
+<figure class="mips">
+  <p class="mips__title">{copy.title}</p>
+  <div class="mips__scroll">
+    <table class="mips__listing">
+      <tbody>
+        {
+          PROGRAM.map((instruction) => (
+            <tr>
+              <td class="mips__offset">{`+${instruction.offset}`}</td>
+              <td class="mips__encoding">{instruction.encoding}</td>
+              <td class="mips__mnemonic">{instruction.mnemonic}</td>
+              <td class="mips__operands">{instruction.operands}</td>
+              <td class="mips__comment">{instruction.comment ? `# ${instruction.comment}` : ''}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  <!-- A pipeline diagram is a table: instructions by clock cycles, readable as such without CSS. -->
+  <div class="mips__chart" style={`--cycles: ${CYCLES}`}>
+    <table class="mips__table">
+      <caption class="visually-hidden">{copy.chartLabel}</caption>
+      <thead>
+        <tr>
+          <td></td>
+          {CYCLE_NUMBERS.map((cycle) => <th scope="col">{cycle}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {
+          PROGRAM.map((instruction, row) => (
+            <tr>
+              <th scope="row">{instruction.mnemonic}</th>
+              {CYCLE_NUMBERS.map((_, cycle) => {
+                const stage = stageAt(row, cycle);
+                return stage ? <td class={`mips__stage mips__stage--${stage.toLowerCase()}`}>{stage}</td> : <td />;
+              })}
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+    <span class="mips__now" aria-hidden="true"></span>
+  </div>
+  <figcaption class="mips__caption">{copy.caption}</figcaption>
+</figure>
+
+<style>
+  .mips {
+    padding: clamp(20px, 3vw, 28px);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+
+  .mips__title {
+    margin-bottom: 16px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+    color: var(--accent);
+  }
+
+  .mips__scroll {
+    overflow-x: auto;
+  }
+
+  .mips__listing {
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    white-space: nowrap;
+  }
+
+  .mips__listing td {
+    padding: 4px 18px 4px 0;
+  }
+
+  .mips__offset,
+  .mips__comment {
+    color: var(--muted);
+  }
+
+  .mips__encoding {
+    color: var(--accent);
+  }
+
+  .mips__mnemonic {
+    color: var(--fg);
+  }
+
+  .mips__operands {
+    color: color-mix(in srgb, var(--fg) 82%, transparent);
+  }
+
+  .mips__chart {
+    --label: 4.5rem;
+    position: relative;
+    margin-top: 26px;
+    padding-top: 22px;
+    border-top: 1px solid var(--line);
+  }
+
+  /* Equal fixed columns, so the clock overlay can step exactly one column at a time. */
+  .mips__table {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-family: var(--font-mono);
+  }
+
+  .mips__table thead td {
+    width: var(--label);
+  }
+
+  .mips__table th,
+  .mips__table td {
+    height: 30px;
+    padding: 0;
+    font-size: 0.625rem;
+    font-weight: 400;
+    text-align: center;
+  }
+
+  .mips__table thead th {
+    height: 22px;
+    color: var(--muted);
+  }
+
+  .mips__table tbody th {
+    font-size: 0.6875rem;
+    text-align: left;
+    color: var(--muted);
+  }
+
+  /* The transparent border leaves a gap around each stage while keeping columns equal. */
+  .mips__stage {
+    letter-spacing: 0.04em;
+    color: var(--fg);
+    background: color-mix(in srgb, var(--accent) var(--tint), transparent);
+    background-clip: padding-box;
+    border: 3px solid transparent;
+    border-inline-width: 1px;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+
+  .mips__stage--if,
+  .mips__stage--wb {
+    --tint: 8%;
+  }
+
+  .mips__stage--id,
+  .mips__stage--mem {
+    --tint: 15%;
+  }
+
+  .mips__stage--ex {
+    --tint: 28%;
+  }
+
+  /* The current clock cycle sweeps across the chart, one column per step. */
+  .mips__now {
+    position: absolute;
+    top: 22px;
+    bottom: 0;
+    left: var(--label);
+    width: calc((100% - var(--label)) / var(--cycles));
+    background: color-mix(in srgb, var(--accent) 9%, transparent);
+    box-shadow:
+      inset 1px 0 0 color-mix(in srgb, var(--accent) 45%, transparent),
+      inset -1px 0 0 color-mix(in srgb, var(--accent) 45%, transparent);
+    animation: mips-now calc(var(--cycles) * 0.75s) steps(var(--cycles), jump-none) infinite;
+  }
+
+  @keyframes mips-now {
+    to {
+      transform: translateX(calc((var(--cycles) - 1) * 100%));
+    }
+  }
+
+  .mips__caption {
+    margin-top: 18px;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  @media (max-width: 559px) {
+    .mips__comment {
+      display: none;
+    }
+
+    .mips__listing {
+      font-size: 0.75rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mips__now {
+      display: none;
+    }
+  }
+</style>

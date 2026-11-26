@@ -1,0 +1,88 @@
+---
+import type { LayerId } from '../model/types';
+
+interface Props {
+  from: LayerId;
+  to: LayerId;
+  /** What crosses this boundary between two layers, such as system calls. */
+  label: string;
+}
+
+const { from, to, label } = Astro.props;
+const palette = [
+  `--from-bg: var(--${from}-bg)`,
+  `--to-bg: var(--${to}-bg)`,
+  `--to-fg: var(--${to}-fg)`,
+  `--to-surface: var(--${to}-surface)`,
+  `--to-line: var(--${to}-line)`,
+  `--to-accent: var(--${to}-accent)`,
+].join('; ');
+---
+
+<div class="boundary" style={palette} aria-hidden="true">
+  <span class="boundary__wire">
+    <span class="boundary__packet"></span>
+  </span>
+  <span class="boundary__label" data-label={label}></span>
+</div>
+
+<style>
+  .boundary {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: clamp(150px, 24vh, 240px);
+    background: linear-gradient(var(--from-bg), var(--to-bg));
+  }
+
+  .boundary__wire {
+    position: absolute;
+    inset-block: 0;
+    left: 50%;
+    width: 1px;
+    overflow: hidden;
+    background: linear-gradient(transparent, var(--to-accent) 25%, var(--to-accent) 75%, transparent);
+    opacity: 0.45;
+  }
+
+  .boundary__packet {
+    position: absolute;
+    top: -24px;
+    left: 0;
+    width: 1px;
+    height: 24px;
+    background: var(--to-accent);
+    box-shadow: 0 0 12px 1px var(--to-accent);
+    animation: boundary-packet 2.8s var(--ease-out) infinite;
+  }
+
+  @keyframes boundary-packet {
+    to {
+      top: 100%;
+    }
+  }
+
+  /* The label is generated: a boundary is scenery, not content of the document. */
+  .boundary__label::before {
+    content: attr(data-label);
+  }
+
+  .boundary__label {
+    position: relative;
+    padding: 7px 14px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    color: var(--to-fg);
+    background: var(--to-surface);
+    border: 1px solid var(--to-line);
+    border-radius: 999px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .boundary__packet {
+      display: none;
+    }
+  }
+</style>

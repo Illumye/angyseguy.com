@@ -1,0 +1,94 @@
+---
+import { LAYER_IDS, type LayerEntry } from '../model/types';
+
+interface Props {
+  layer: LayerEntry;
+}
+
+const { layer } = Astro.props;
+const number = String(LAYER_IDS.indexOf(layer.id) + 1).padStart(2, '0');
+const titleId = `${layer.id}-title`;
+---
+
+<section class="layer" id={layer.id} data-layer={layer.id} aria-labelledby={titleId}>
+  <div class="layer__inner">
+    <header class="layer__header" data-reveal>
+      <p class="layer__label" data-number={number}>{layer.name}</p>
+      <h2 class="layer__title" id={titleId}>{layer.title}</h2>
+      <p class="layer__lead">{layer.lead}</p>
+    </header>
+    <div class="layer__body">
+      <slot />
+    </div>
+  </div>
+</section>
+
+<style>
+  .layer {
+    position: relative;
+    overflow-x: clip;
+    padding-block: clamp(64px, 10vh, 120px);
+    color: var(--fg);
+    background-color: var(--bg);
+    background-image: var(--pattern);
+    background-size: var(--pattern-size);
+  }
+
+  .layer__inner {
+    max-width: var(--content-max);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  .layer__header {
+    max-width: 42rem;
+    margin-bottom: clamp(56px, 9vh, 96px);
+  }
+
+  .layer__label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    text-transform: lowercase;
+    color: var(--muted);
+  }
+
+  /* Generated number: decoration that a text reader does not need. */
+  .layer__label::before {
+    content: attr(data-number);
+    color: var(--accent);
+  }
+
+  .layer__label::after {
+    content: '';
+    width: 48px;
+    height: 1px;
+    background: var(--line);
+  }
+
+  .layer__title {
+    font-size: clamp(2.375rem, 5.4vw, 4.25rem);
+    font-weight: 660;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  .layer__lead {
+    max-width: 34rem;
+    margin-top: 20px;
+    font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
+    line-height: 1.5;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+
+  .layer__body {
+    display: grid;
+    gap: clamp(72px, 11vh, 128px);
+  }
+</style>

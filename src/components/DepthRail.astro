@@ -1,0 +1,117 @@
+---
+import type { LayerEntry } from '../model/types';
+
+interface Props {
+  label: string;
+  layers: readonly LayerEntry[];
+}
+
+const { label, layers } = Astro.props;
+---
+
+<!-- Without CSS this reads as the table of contents of the page. -->
+<nav class="rail" aria-labelledby="rail-title">
+  <p class="visually-hidden" id="rail-title">{label}</p>
+  <ol class="rail__list">
+    {
+      layers.map((layer, position) => (
+        <li>
+          <a
+            class="rail__item"
+            href={position === 0 ? '#top' : `#${layer.id}`}
+            data-rail-item={layer.id}
+            data-layer-name={layer.name}
+            data-index={String(position + 1).padStart(2, '0')}
+            aria-current={position === 0 ? 'location' : undefined}
+          >
+            <span class="rail__tick" aria-hidden="true"></span>
+            <span class="rail__name">{layer.name}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<script>
+  import { mountDepthTracker } from '../scripts/depth-tracker';
+
+  mountDepthTracker();
+</script>
+
+<style>
+  .rail {
+    position: fixed;
+    top: 50%;
+    left: 28px;
+    z-index: 40;
+    display: none;
+    transform: translateY(-50%);
+  }
+
+  @media (min-width: 1360px) {
+    .rail {
+      display: block;
+    }
+  }
+
+  .rail__list {
+    display: grid;
+    gap: 2px;
+  }
+
+  .rail__item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-block: 7px;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+    text-transform: lowercase;
+    color: var(--page-muted);
+    transition: color 0.4s var(--ease-out);
+  }
+
+  /* The number is generated, so text readers get a plain numbered list. */
+  .rail__item::before {
+    content: attr(data-index);
+    order: 1;
+    opacity: 0.7;
+  }
+
+  .rail__tick {
+    order: 0;
+    width: 12px;
+    height: 1px;
+    background: currentColor;
+    transition:
+      width 0.5s var(--ease-out),
+      background-color 0.4s;
+  }
+
+  .rail__name {
+    order: 2;
+    opacity: 0;
+    transform: translateX(-4px);
+    transition:
+      opacity 0.3s,
+      transform 0.5s var(--ease-out);
+  }
+
+  .rail__item[aria-current] {
+    color: var(--page-fg);
+  }
+
+  .rail__item[aria-current] .rail__tick {
+    width: 28px;
+    background: var(--page-accent);
+  }
+
+  .rail__item:hover .rail__name,
+  .rail__item:focus-visible .rail__name,
+  .rail__item[aria-current] .rail__name {
+    opacity: 1;
+    transform: none;
+  }
+</style>

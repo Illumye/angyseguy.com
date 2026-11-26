@@ -1,0 +1,192 @@
+---
+import type { HomeContent, Project } from '../model/types';
+
+interface Props {
+  id: string;
+  project: Project;
+  stackLabel: string;
+  /** Headings shown only without CSS, where the chips and links speak for themselves. */
+  plainLabels: HomeContent['plainLabels'];
+  /** Puts the visual first on wide screens, to break the rhythm of a long layer. */
+  reverse?: boolean;
+}
+
+const { id, project, stackLabel, plainLabels, reverse = false } = Astro.props;
+---
+
+<article class:list={['project', { 'project--reverse': reverse }]} aria-labelledby={id}>
+  <div class="project__text" data-reveal>
+    {project.status && <p class="project__status">{project.status}</p>}
+    <h3 class="project__name" id={id}>{project.name}</h3>
+    <p class="project__summary">{project.summary}</p>
+    {
+      project.facts && (
+        <dl class="project__facts">
+          {project.facts.map((fact) => (
+            <div class="project__fact">
+              <dt>{fact.label}</dt>
+              <dd>{fact.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )
+    }
+    <p class="text-only">{plainLabels.stack}</p>
+    <ul class="project__stack" role="list" aria-label={stackLabel}>
+      {project.stack.map((item) => <li>{item}</li>)}
+    </ul>
+    {project.links.length > 0 && <p class="text-only">{plainLabels.links}</p>}
+    {
+      project.links.length > 0 && (
+        <ul class="project__links" role="list">
+          {project.links.map((link) => (
+            <li>
+              <a href={link.href}>
+                {link.label}
+                <svg viewBox="0 0 12 12" aria-hidden="true">
+                  <path d="M3.5 8.5 8.5 3.5M4.5 3.5h4v4" />
+                </svg>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+  <div class="project__visual" data-reveal>
+    <slot />
+  </div>
+</article>
+
+<style>
+  .project {
+    display: grid;
+    align-items: center;
+    gap: clamp(40px, 5vw, 72px);
+  }
+
+  @media (min-width: 900px) {
+    .project {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    }
+
+    .project--reverse {
+      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    }
+
+    .project--reverse .project__text {
+      order: 2;
+    }
+  }
+
+  .project__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+    color: var(--muted);
+  }
+
+  .project__status::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+
+  .project__name {
+    font-size: clamp(1.875rem, 3.2vw, 2.625rem);
+    font-weight: 650;
+    line-height: 1.08;
+    letter-spacing: -0.028em;
+  }
+
+  .project__summary {
+    max-width: 30rem;
+    margin-top: 16px;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+
+  .project__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px 40px;
+    margin-top: 28px;
+  }
+
+  .project__fact {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 2px;
+  }
+
+  .project__fact dd {
+    font-size: 1.5rem;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    color: var(--fg);
+  }
+
+  .project__fact dt {
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+
+  .project__stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 28px;
+  }
+
+  .project__stack li {
+    padding: 6px 12px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.01em;
+    background: color-mix(in srgb, var(--surface) 65%, transparent);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+  }
+
+  .project__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 28px;
+    margin-top: 32px;
+  }
+
+  .project__links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 560;
+    color: var(--accent);
+  }
+
+  .project__links a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .project__links svg {
+    width: 12px;
+    height: 12px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.25s var(--ease-out);
+  }
+
+  .project__links a:hover svg {
+    transform: translate(2px, -2px);
+  }
+</style>
