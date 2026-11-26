@@ -23,6 +23,7 @@ export const fr = {
       options: { system: 'Automatique', light: 'Clair', dark: 'Sombre' },
     },
   },
+  newTabNote: 'S’ouvre dans un nouvel onglet.',
   hero: {
     nameLines: ['Angy', 'Seguy.'],
     lead: 'Étudiant en M1 Informatique à Bordeaux, je vise une spécialisation en intelligence artificielle. J’aime les interfaces soignées, et plus encore comprendre ce qui tourne en dessous.',
@@ -95,7 +96,7 @@ export const fr = {
       name: 'm3h gallery',
       status: 'Code bientôt en ligne',
       summary:
-        'Une application client-serveur qui retrouve des images par similarité visuelle. Un projet de cours repris à deux, à notre façon : l’interface et les ajouts sont de notre initiative.',
+        'Une application client-serveur qui retrouve des images par similarité visuelle. Un projet de cours repris à trois, à notre façon : l’interface et les ajouts sont de notre initiative.',
       stack: ['Spring Boot', 'Vue', 'PostgreSQL'],
       links: [{ label: 'Dépôt GitHub', href: 'https://github.com/kln-mltre/m3h-gallery' }],
     },
@@ -137,6 +138,7 @@ export const fr = {
     title: 'Écrivez-moi.',
     lead: 'Pour un stage, une mission freelance ou une simple question, le plus simple reste un message.',
     email: 'angy@kaelab.dev',
+    cv: { label: 'Consulter mon CV (PDF)', href: '/cv/angy-seguy.pdf' },
     links: [
       { label: 'GitHub', href: 'https://github.com/Illumye' },
       { label: 'LinkedIn', href: 'https://linkedin.com/in/angy-seguy-2573042b2' },
@@ -161,7 +163,7 @@ export const fr = {
       nodes: [
         { name: 'Navigateur', tech: ['Vue 3', 'TypeScript'] },
         { name: 'API', tech: ['Spring Boot', 'Java 21'] },
-        { name: 'Base', tech: ['PostgreSQL', 'descripteurs'] },
+        { name: 'Base', tech: ['PostgreSQL', 'pgvector'] },
       ],
       edges: ['JSON', 'SQL'],
       steps: [

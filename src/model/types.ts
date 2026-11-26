@@ -80,6 +80,7 @@ export interface ContactCopy {
   readonly title: string;
   readonly lead: string;
   readonly email: string;
+  readonly cv: Link;
   readonly links: readonly Link[];
   readonly back: string;
   readonly source: Link;
@@ -153,6 +154,8 @@ export interface HomeContent {
     readonly ogImageAlt: string;
   };
   readonly header: HeaderCopy;
+  /** Description announced by screen readers on links that open a new tab. */
+  readonly newTabNote: string;
   readonly hero: HeroCopy;
   readonly layers: Readonly<Record<LayerId, Layer>>;
   readonly boundaries: Readonly<Record<UpperLayerId, string>>;

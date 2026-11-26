@@ -1,4 +1,5 @@
 ---
+import { linkAttributes } from '../../model/links';
 import type { VisualsCopy } from '../../model/types';
 import { BASE_MASK, EAST, LEVEL, NORTH, SOUTH, WEST, poweredTiles } from '../../scripts/net-puzzle/model';
 
@@ -45,7 +46,9 @@ const PIPE_ENDS = [
     <!-- Instructions only make sense once the board responds; the link only once it is solved. -->
     <p class="net__status" data-enhance style="display:none">
       <span id="net-status" data-net-status aria-live="polite">{copy.hint}</span>
-      <a class="net__play" href={copy.play.href} data-net-play style="display:none">{copy.play.label}</a>
+      <a class="net__play" href={copy.play.href} data-net-play style="display:none" {...linkAttributes(copy.play.href)}>
+        {copy.play.label}
+      </a>
     </p>
   </div>
   <ol class="net__pipeline" role="list">
