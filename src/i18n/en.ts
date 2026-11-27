@@ -97,7 +97,7 @@ export const en = {
         'A real-time shared teleprompter: the same script scrolls to the same place on every screen in a room, computer or phone. Built for an English oral given as a pair, over video.',
       stack: ['TypeScript', 'React', 'Cloudflare Workers', 'Durable Objects'],
       links: [
-        { label: 'Try it online', href: 'https://souffleur.illumye.workers.dev' },
+        { label: 'Try it online', href: 'https://souffleur.angyseguy.com' },
         { label: 'Source code', href: 'https://github.com/Illumye/souffleur' },
       ],
     },

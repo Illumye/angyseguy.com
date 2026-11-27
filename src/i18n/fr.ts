@@ -98,7 +98,7 @@ export const fr = {
         'Un prompteur partagé en temps réel\u00a0: le même script défile au même endroit sur tous les écrans d’une salle, ordinateur ou téléphone. Né pour un oral d’anglais à deux, en visio.',
       stack: ['TypeScript', 'React', 'Cloudflare Workers', 'Durable Objects'],
       links: [
-        { label: 'Essayer en ligne', href: 'https://souffleur.illumye.workers.dev' },
+        { label: 'Essayer en ligne', href: 'https://souffleur.angyseguy.com' },
         { label: 'Code source', href: 'https://github.com/Illumye/souffleur' },
       ],
     },

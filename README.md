@@ -1,38 +1,43 @@
 # Portfolio - Angy Seguy
 
-This repository contains the source code for my personal portfolio. It is built with Astro and designed to showcase my skills in low-level programming, software engineering, and modern web development.
+Source code of [angyseguy.com](https://angyseguy.com), my portfolio, in French and English. The page reads as a descent under the hood: from the interface you touch down to the machine itself, each project placed on the layer it works at. The page darkens on the way down.
 
-## Technical Overview
+## The descent
 
-The portfolio is designed around a modern, interactive user experience:
-* **Built with Astro:** Leveraging the Astro framework for an optimized, fast static site.
-* **Scrollytelling Experience:** Uses CSS scroll snapping (`scroll-snap-type: y mandatory`) and JavaScript `IntersectionObserver` to create a smooth, section-by-section scrollytelling experience where elements reveal themselves upon scrolling.
-* **Interactive Mini-Game:** Includes a playable version of the "Net" puzzle game directly embedded in the project showcase using vanilla JavaScript, DOM manipulation, and CSS transforms.
-* **Internationalization:** The application supports both French and English with automatic browser language detection.
+| Layer | Project | Stack |
+| --- | --- | --- |
+| Interface | **UKit**, the companion app for students in Bordeaux, built within KAE Lab | React Native, Expo, TypeScript |
+| Application | **Souffleur**, a real-time shared teleprompter | TypeScript, React, Cloudflare Workers, Durable Objects |
+| Runtime | **Net**, the Net puzzle in C, compiled to WebAssembly to run in the browser | C, SDL2, WebAssembly |
+| System | **kit**, a single-header toolkit for C11 and C++17, and **autoclicker**, an auto-clicker for Wayland | C11, C++17 · C, Wayland, uinput |
+| Hardware | **Master's in Computer Science**, parts of the Nachos teaching kernel, on a simulated MIPS processor | C++, MIPS, Nachos |
 
-## Current Focus
+Each project comes with a visual drawn from what it does: UKit screens, Souffleur's synchronized reading screens, a playable Net puzzle, a memory arena, the uinput event log and a five-stage MIPS pipeline. The hero shows how the page itself is built: a lens follows the pointer and reveals its blueprint, with the real box sizes, font metrics and computed styles, measured live.
 
-I am currently maintaining and developing **UKit** within the **KAE-Lab** team. At the same time, I am working on a **Mini-ml interpreter** written in OCaml, as well as a full-stack image search application utilizing **Spring Boot** and **Vue.js**.
+## Technical overview
 
-## Featured Projects
+- **Astro 7**, static output, no client framework. Interactivity lives in small TypeScript modules under `src/scripts`: the x-ray lens and its measurements, the depth rail, reveals on scroll, and the Net puzzle split into model and view.
+- **Typed content**: `src/model` describes projects and layers, `src/i18n` holds the French and English copy, both checked by `astro check`.
+- **Progressive enhancement**: the HTML carries the whole content on its own and reads cleanly in a text browser such as Links. UI that only makes sense with scripts is marked `data-enhance` and set up by `src/scripts/enhance.ts`; the x-ray copy of the hero is cloned from the surface at runtime.
+- **Appearance**: follows the system by default, or light or dark as chosen in the header, remembered per visitor and applied before the first paint. Colors are tokens resolved with `light-dark()`.
+- **Fonts**: Inter and Geist Mono, self-hosted through the Astro Fonts API.
 
-Here are the main projects highlighted in this portfolio:
+## Development
 
-### Net Puzzle Game
-* **Tech Stack:** C / SDL / Emscripten
-* **Description:** A clone of S. Tatham's 'Net' puzzle game. It is available to play in the terminal, via a graphical interface using SDL, and directly in the web browser compiled via Emscripten.
+Requires Node.js 22.23.4 or later (`.node-version` pins 24).
 
-### Image Search Engine
-* **Tech Stack:** Java / Spring Boot / Vue.js
-* **Description:** A client-server application for content-based image retrieval. The backend utilizes a vector database (PostgreSQL/pgvector) for visual descriptor indexing, paired with a TypeScript/Vue.js client interface.
+```sh
+npm install
+npm run dev     # local server
+npm run check   # types and content
+npm run build   # static site in dist/
+```
 
-### Mini-ml Interpreter
-* **Tech Stack:** OCaml
-* **Description:** An interpreter built for a subset of the OCaml language. It features an extended syntax parser and type checkers that support both weak and strong polymorphism.
+`SITE_URL` sets the origin used for canonical, alternate and Open Graph URLs; it defaults to `https://angyseguy.com`.
 
-### UKit
-* **Tech Stack:** JavaScript / TypeScript / React
-* **Description:** A companion application designed for the students of the University of Bordeaux, developed and maintained collaboratively within the KAE-Lab.
+## Deployment
+
+Cloudflare Pages builds `main` on every push. Other branches get a preview at `<branch>.angyseguy-com.pages.dev`.
 
 ## Contact
 
