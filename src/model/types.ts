@@ -97,22 +97,20 @@ export interface UkitScreen {
   readonly alt: string;
 }
 
-export interface ServiceNode {
-  readonly name: string;
-  /** One entry per line: the nodes are narrow and must not wrap mid-name. */
-  readonly tech: readonly string[];
-}
-
 export interface VisualsCopy {
   readonly phone: {
     readonly badges: readonly string[];
     readonly screensLabel: string;
     readonly screens: readonly UkitScreen[];
   };
-  readonly services: {
-    readonly nodes: readonly [ServiceNode, ServiceNode, ServiceNode];
-    readonly edges: readonly [string, string];
-    readonly steps: readonly string[];
+  readonly sync: {
+    readonly room: string;
+    readonly speed: string;
+    readonly cue: string;
+    /** Script excerpt shown on both screens; in English, like the oral it comes from. A slash marks a phrasing break, as in Souffleur. */
+    readonly script: readonly { readonly speaker: string; readonly text: string }[];
+    readonly screens: readonly [string, string];
+    readonly caption: string;
   };
   readonly puzzle: {
     readonly boardLabel: string;
@@ -167,7 +165,7 @@ export interface HomeContent {
   };
   readonly projects: {
     readonly ukit: Project;
-    readonly m3h: Project;
+    readonly souffleur: Project;
     readonly net: Project;
     readonly kit: Project;
     readonly autoclicker: Project;

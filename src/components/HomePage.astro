@@ -14,7 +14,7 @@ import InputEvents from './visuals/InputEvents.astro';
 import MipsPipeline from './visuals/MipsPipeline.astro';
 import NetPuzzle from './visuals/NetPuzzle.astro';
 import PhoneMockup from './visuals/PhoneMockup.astro';
-import ServiceDiagram from './visuals/ServiceDiagram.astro';
+import SyncedScreens from './visuals/SyncedScreens.astro';
 
 interface Props {
   content: HomeContent;
@@ -45,8 +45,8 @@ const layers = orderedLayers(content);
     <LayerBoundary from="interface" to="application" label={boundaries.interface} />
 
     <LayerSection layer={layerEntry(content, 'application')}>
-      <ProjectFeature id="project-m3h" project={projects.m3h} stackLabel={stackLabel} plainLabels={plainLabels} reverse>
-        <ServiceDiagram copy={visuals.services} />
+      <ProjectFeature id="project-souffleur" project={projects.souffleur} stackLabel={stackLabel} plainLabels={plainLabels} reverse>
+        <SyncedScreens copy={visuals.sync} />
       </ProjectFeature>
     </LayerSection>
     <LayerBoundary from="application" to="runtime" label={boundaries.application} />

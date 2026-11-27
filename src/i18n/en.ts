@@ -66,7 +66,7 @@ export const en = {
     },
   },
   boundaries: {
-    interface: 'HTTPS requests · JSON',
+    interface: 'HTTPS requests · WebSocket',
     application: 'bytecode · WebAssembly',
     runtime: 'system calls',
     system: 'instructions · interrupts',
@@ -91,13 +91,12 @@ export const en = {
         { label: 'Source code', href: 'https://github.com/KAE-Lab/UKit' },
       ],
     },
-    m3h: {
-      name: 'm3h gallery',
-      status: 'Code coming soon',
+    souffleur: {
+      name: 'Souffleur',
       summary:
-        'A client-server app that finds images by visual similarity. A course project the three of us took further: the interface and the additions are our own initiative.',
-      stack: ['Spring Boot', 'Vue', 'PostgreSQL'],
-      links: [{ label: 'GitHub repository', href: 'https://github.com/kln-mltre/m3h-gallery' }],
+        'A real-time shared teleprompter: the same script scrolls to the same place on every screen in a room, computer or phone. Built for an English oral given as a pair, over video.',
+      stack: ['TypeScript', 'React', 'Cloudflare Workers', 'Durable Objects'],
+      links: [{ label: 'Source code', href: 'https://github.com/Illumye/souffleur' }],
     },
     net: {
       name: 'Net',
@@ -158,19 +157,19 @@ export const en = {
         { id: 'salles', label: 'Rooms', alt: 'Free rooms in a building, in UKit' },
       ],
     },
-    services: {
-      nodes: [
-        { name: 'Browser', tech: ['Vue 3', 'TypeScript'] },
-        { name: 'API', tech: ['Spring Boot', 'Java 21'] },
-        { name: 'Database', tech: ['PostgreSQL', 'pgvector'] },
+    sync: {
+      room: 'oral-anglais',
+      speed: '140 wpm',
+      cue: 'Slide 2',
+      script: [
+        { speaker: 'Angy', text: 'Can we prove / that software has no bugs?' },
+        { speaker: 'Kylian', text: 'Testing shows the presence of bugs, / never their absence.' },
+        { speaker: 'Angy', text: 'Formal methods / try to prove the opposite.' },
+        { speaker: 'Kylian', text: 'But a proof is only as good / as its specification.' },
       ],
-      edges: ['JSON', 'SQL'],
-      steps: [
-        'an image comes in',
-        'the server computes its descriptor',
-        'the database finds the closest ones',
-        'similar images go back',
-      ],
+      screens: ['Computer', 'Phone'],
+      caption:
+        'Two widths, the same line read: the position is counted in words, not pixels, and the room keeps the clock.',
     },
     puzzle: {
       boardLabel: 'Net mini-game',

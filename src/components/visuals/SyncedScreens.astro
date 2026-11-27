@@ -1,0 +1,324 @@
+---
+import type { VisualsCopy } from '../../model/types';
+
+interface Props {
+  copy: VisualsCopy['sync'];
+}
+
+const { copy } = Astro.props;
+const [computer, phone] = copy.screens;
+// Souffleur's own voice palette: each speaker keeps the colour of their order of appearance.
+const VOICE_COLORS = ['#409cff', '#ff9f0a', '#30d158', '#ff6482'] as const;
+const speakers = [...new Set(copy.script.map((block) => block.speaker))];
+const voiceOf = (speaker: string): string => VOICE_COLORS[speakers.indexOf(speaker) % VOICE_COLORS.length] ?? '#f5f5f7';
+---
+
+<figure class="sync" data-synced-screens data-twin-label={phone}>
+  <div class="sync__stage">
+    <!-- The second screen is cloned by the script: without it, the text reads once. -->
+    <div class="sync__screen sync__screen--wide" data-label={computer} data-sync-screen>
+      <div class="sync__viewport" style={`--voice: ${voiceOf(speakers[0] ?? '')}`}>
+        <div class="sync__script">
+          <p class="sync__cue">{copy.cue}</p>
+          {
+            copy.script.map((block) => (
+              <div class="sync__block" style={`--speaker: ${voiceOf(block.speaker)}`}>
+                <p class="sync__speaker">{block.speaker}</p>
+                <p class="sync__text">
+                  {block.text.split(' / ').map((part, index) => (
+                    <>
+                      {index > 0 && <span class="sync__mark">/ </span>}
+                      {part}{' '}
+                    </>
+                  ))}
+                </p>
+              </div>
+            ))
+          }
+        </div>
+        <span class="sync__reading" aria-hidden="true"></span>
+        <span class="sync__bar" aria-hidden="true">
+          <span class="sync__brand"></span>
+          <span class="sync__room" data-text={copy.room}></span>
+          <span class="sync__peers">
+            {speakers.map((speaker) => <span style={`--speaker: ${voiceOf(speaker)}`} data-text={speaker.charAt(0)}></span>)}
+          </span>
+        </span>
+        <span class="sync__controls" aria-hidden="true" data-text={copy.speed}>
+          <span class="sync__prev"></span>
+          <span class="sync__pause"></span>
+          <span class="sync__next"></span>
+        </span>
+      </div>
+    </div>
+  </div>
+  <figcaption class="sync__caption">{copy.caption}</figcaption>
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-synced-screens]').forEach((figure) => {
+    const screen = figure.querySelector<HTMLElement>('[data-sync-screen]');
+    const twin = screen?.cloneNode(true);
+    if (!screen || !(twin instanceof HTMLElement)) return;
+    twin.classList.replace('sync__screen--wide', 'sync__screen--narrow');
+    twin.dataset.label = figure.dataset.twinLabel ?? '';
+    twin.removeAttribute('data-sync-screen');
+    twin.setAttribute('aria-hidden', 'true');
+    screen.after(twin);
+    // Both screens start scrolling together, once the twin exists.
+    figure.toggleAttribute('data-synced', true);
+  });
+</script>
+
+<style>
+  .sync {
+    display: grid;
+    gap: 20px;
+    padding: clamp(20px, 3vw, 32px);
+    background: color-mix(in srgb, var(--surface) 72%, transparent);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+
+  .sync__stage {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: clamp(14px, 3vw, 28px);
+  }
+
+  .sync__screen {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .sync__screen::before {
+    content: attr(data-label);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--muted);
+  }
+
+  .sync__screen--wide {
+    flex: 0 1 320px;
+  }
+
+  .sync__screen--narrow {
+    flex: 0 0 128px;
+  }
+
+  /*
+   * A miniature of Souffleur's reading screen, in its own dark palette. Every
+   * length is in cqi, so both screens wrap the text alike and the same line
+   * crosses the reading line at once.
+   */
+  .sync__viewport {
+    --reading: 30cqi;
+    position: relative;
+    container-type: inline-size;
+    overflow: hidden;
+    color: #f5f5f7;
+    background: #000;
+    border-radius: var(--radius-sm);
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.06),
+      0 18px 40px -22px rgb(0 0 0 / 0.5);
+  }
+
+  .sync__screen--wide .sync__viewport {
+    aspect-ratio: 16 / 10;
+  }
+
+  .sync__screen--narrow .sync__viewport {
+    aspect-ratio: 9 / 16;
+    border-radius: calc(var(--radius-sm) * 1.6);
+  }
+
+  .sync__script {
+    padding-inline: 7cqi;
+    font-size: 5.4cqi;
+    font-weight: 600;
+    line-height: 1.45;
+    letter-spacing: -0.01em;
+    mask-image: linear-gradient(transparent 14cqi, #000 calc(var(--reading) - 4cqi), #000 calc(var(--reading) + 14cqi), rgb(0 0 0 / 0.25) calc(var(--reading) + 34cqi));
+    transform: translateY(calc(var(--reading) - 12cqi));
+  }
+
+  [data-synced] .sync__script {
+    animation: sync-scroll 16s linear infinite;
+  }
+
+  @keyframes sync-scroll {
+    from {
+      transform: translateY(calc(var(--reading) - 12cqi));
+    }
+    to {
+      transform: translateY(calc(var(--reading) - 100% + 4cqi));
+    }
+  }
+
+  .sync__cue {
+    display: flex;
+    align-items: center;
+    gap: 1.6cqi;
+    margin-bottom: 3cqi;
+    font-size: 2.3cqi;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #ffd60a;
+  }
+
+  .sync__cue::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgb(255 214 10 / 0.3);
+  }
+
+  .sync__block {
+    margin-bottom: 4cqi;
+  }
+
+  .sync__speaker {
+    margin-bottom: 0.8cqi;
+    font-size: 2.1cqi;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--speaker);
+  }
+
+  .sync__mark {
+    color: #7c7c80;
+  }
+
+  /* The reading line: a hairline between two arrows in the voice being read. */
+  .sync__reading {
+    position: absolute;
+    inset: var(--reading) 0 auto;
+    height: 1px;
+    background: rgb(255 255 255 / 0.07);
+    color: var(--voice);
+  }
+
+  .sync__reading::before,
+  .sync__reading::after {
+    content: '';
+    position: absolute;
+    top: -1.6cqi;
+    border-block: 1.6cqi solid transparent;
+  }
+
+  .sync__reading::before {
+    left: 0;
+    border-left: 2.4cqi solid currentColor;
+  }
+
+  .sync__reading::after {
+    right: 0;
+    border-right: 2.4cqi solid currentColor;
+  }
+
+  .sync__bar {
+    position: absolute;
+    inset: 3cqi 3.5cqi auto;
+    display: flex;
+    align-items: center;
+    gap: 2cqi;
+  }
+
+  .sync__brand {
+    width: 4.6cqi;
+    height: 4.6cqi;
+    border-radius: 1.4cqi;
+    background: linear-gradient(135deg, #f5f5f7, #8e8e93);
+  }
+
+  .sync__room::before {
+    content: attr(data-text);
+    display: block;
+    padding: 1cqi 2.4cqi;
+    border-radius: 999px;
+    font-size: 2.4cqi;
+    font-weight: 500;
+    color: #f5f5f7;
+    background: rgb(28 28 30 / 0.85);
+  }
+
+  .sync__peers {
+    display: flex;
+    margin-left: auto;
+  }
+
+  .sync__peers span {
+    display: grid;
+    place-items: center;
+    width: 4.4cqi;
+    height: 4.4cqi;
+    margin-left: -1cqi;
+    border-radius: 50%;
+    background: var(--speaker);
+    box-shadow: 0 0 0 0.6cqi #000;
+  }
+
+  .sync__peers span::before {
+    content: attr(data-text);
+    font-size: 2.2cqi;
+    font-weight: 700;
+    color: #000;
+  }
+
+  .sync__controls {
+    position: absolute;
+    bottom: 3.5cqi;
+    left: 50%;
+    display: flex;
+    align-items: center;
+    gap: 3cqi;
+    padding: 1.6cqi 3cqi;
+    border-radius: 999px;
+    background: rgb(44 44 46 / 0.85);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08);
+    transform: translateX(-50%);
+  }
+
+  .sync__controls::after {
+    content: attr(data-text);
+    padding-left: 2.4cqi;
+    font-size: 2.3cqi;
+    font-weight: 600;
+    white-space: nowrap;
+    border-left: 1px solid rgb(255 255 255 / 0.12);
+  }
+
+  .sync__prev,
+  .sync__next {
+    width: 1.8cqi;
+    height: 1.8cqi;
+    border: solid #f5f5f7;
+    border-width: 0 0 0.45cqi 0.45cqi;
+    transform: rotate(45deg);
+  }
+
+  .sync__next {
+    transform: rotate(-135deg);
+  }
+
+  .sync__pause {
+    width: 2.4cqi;
+    height: 3cqi;
+    border-inline: 0.8cqi solid #f5f5f7;
+  }
+
+  .sync__caption {
+    max-width: 32rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-synced] .sync__script {
+      animation: none;
+    }
+  }
+</style>

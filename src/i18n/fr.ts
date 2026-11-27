@@ -67,7 +67,7 @@ export const fr = {
     },
   },
   boundaries: {
-    interface: 'requêtes HTTPS · JSON',
+    interface: 'requêtes HTTPS · WebSocket',
     application: 'bytecode · WebAssembly',
     runtime: 'appels système',
     system: 'instructions · interruptions',
@@ -92,13 +92,12 @@ export const fr = {
         { label: 'Code source', href: 'https://github.com/KAE-Lab/UKit' },
       ],
     },
-    m3h: {
-      name: 'm3h gallery',
-      status: 'Code bientôt en ligne',
+    souffleur: {
+      name: 'Souffleur',
       summary:
-        'Une application client-serveur qui retrouve des images par similarité visuelle. Un projet de cours repris à trois, à notre façon : l’interface et les ajouts sont de notre initiative.',
-      stack: ['Spring Boot', 'Vue', 'PostgreSQL'],
-      links: [{ label: 'Dépôt GitHub', href: 'https://github.com/kln-mltre/m3h-gallery' }],
+        'Un prompteur partagé en temps réel\u00a0: le même script défile au même endroit sur tous les écrans d’une salle, ordinateur ou téléphone. Né pour un oral d’anglais à deux, en visio.',
+      stack: ['TypeScript', 'React', 'Cloudflare Workers', 'Durable Objects'],
+      links: [{ label: 'Code source', href: 'https://github.com/Illumye/souffleur' }],
     },
     net: {
       name: 'Net',
@@ -159,19 +158,19 @@ export const fr = {
         { id: 'salles', label: 'Salles', alt: 'Salles libres d’un bâtiment dans UKit' },
       ],
     },
-    services: {
-      nodes: [
-        { name: 'Navigateur', tech: ['Vue 3', 'TypeScript'] },
-        { name: 'API', tech: ['Spring Boot', 'Java 21'] },
-        { name: 'Base', tech: ['PostgreSQL', 'pgvector'] },
+    sync: {
+      room: 'oral-anglais',
+      speed: '140 mots/min',
+      cue: 'Diapo 2',
+      script: [
+        { speaker: 'Angy', text: 'Can we prove / that software has no bugs?' },
+        { speaker: 'Kylian', text: 'Testing shows the presence of bugs, / never their absence.' },
+        { speaker: 'Angy', text: 'Formal methods / try to prove the opposite.' },
+        { speaker: 'Kylian', text: 'But a proof is only as good / as its specification.' },
       ],
-      edges: ['JSON', 'SQL'],
-      steps: [
-        'une image arrive',
-        'le serveur calcule son descripteur',
-        'la base cherche les plus proches',
-        'les images similaires repartent',
-      ],
+      screens: ['Ordinateur', 'Téléphone'],
+      caption:
+        'Deux largeurs, la même ligne lue\u00a0: la position est comptée en mots, pas en pixels, et la salle tient l’horloge.',
     },
     puzzle: {
       boardLabel: 'Mini-jeu Net',
