@@ -139,7 +139,7 @@ export const en = {
     title: 'Get in touch.',
     lead: 'For an internship, a freelance project or a simple question, a message is the simplest way.',
     email: 'angy@kaelab.dev',
-    cv: { label: 'View my CV (PDF, in French)', href: '/cv/angy-seguy.pdf' },
+    cv: { label: 'View my CV (PDF)', href: '/cv/angy-seguy-en.pdf' },
     links: [
       { label: 'GitHub', href: 'https://github.com/Illumye' },
       { label: 'LinkedIn', href: 'https://linkedin.com/in/angy-seguy-2573042b2' },
